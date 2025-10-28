@@ -4,7 +4,6 @@ public class player : MonoBehaviour
 {
     Animator animator;
     public float speed = 4f;
-    float x, y;
 
     public GameObject BlastPrefab;
 
@@ -20,18 +19,8 @@ public class player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        x = Input.GetAxis("Horizontal");
-        y = Input.GetAxis("Vertical");
-
-        if (Input.GetButtonDown("Fire1"))
-        {
-            GameObject obj;
-            obj = Instantiate(BlastPrefab);
-            // move the fireball to the dragon's position
-            obj.transform.position = transform.position + Vector3.right * blast_x_offset + Vector3.up * blast_y_offset;
-        }
-    // when user presses S, the character walks forward
-        if (y < -0.5)
+        // when user presses S, the character walks forward
+        if (Input.GetKeyDown(KeyCode.S) || Input.GetAxis("Vertical") < -0.5f)
         {
             transform.Translate(speed * Vector2.down * Time.deltaTime);
             animator.SetBool("front_walking", true);
@@ -40,8 +29,8 @@ public class player : MonoBehaviour
         {
             animator.SetBool("front_walking", false);
         }
-    // when user presses W, the character walks backwards
-        if (y > 0.5)
+        // when user presses W, the character walks backwards
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetAxis("Vertical") > 0.5f)
         {
             transform.Translate(speed * Vector2.up * Time.deltaTime);
             animator.SetBool("back_walking", true);
@@ -50,8 +39,8 @@ public class player : MonoBehaviour
         {
             animator.SetBool("back_walking", false);
         }
-    // when user presses A, the character walks left
-        if (x < -0.5)
+        // when user presses A, the character walks left
+        if (Input.GetKeyDown(KeyCode.A) || Input.GetAxis("Horizontal") < -0.5f)
         {
             transform.Translate(speed * Vector2.left * Time.deltaTime);
             animator.SetBool("left_walking", true);
@@ -60,8 +49,8 @@ public class player : MonoBehaviour
         {
             animator.SetBool("left_walking", false);
         }
-    // when user presses D, the character walks right
-        if (x > 0.5)
+        // when user presses D, the character walks right
+        if (Input.GetKeyDown(KeyCode.D) || Input.GetAxis("Horizontal") > 0.5f)
         {
             transform.Translate(speed * Vector2.right * Time.deltaTime);
             animator.SetBool("right_walking", true);
@@ -69,6 +58,32 @@ public class player : MonoBehaviour
         else
         {
             animator.SetBool("right_walking", false);
+        }
+
+        fire();
+    }
+    private void fire()
+    {
+        if (Input.GetButtonDown("Fire1"))
+        {
+            GameObject obj;
+            obj = Instantiate(BlastPrefab);
+            
+            obj.transform.position = transform.position + Vector3.right * blast_x_offset + Vector3.down * blast_y_offset;
+            // move the blast to the player's position
+            if (animator.GetCurrentAnimatorStateInfo(0).IsName("front_walking") || animator.GetCurrentAnimatorStateInfo(0).IsName("front_standing"))
+            {
+                obj.transform.rotation = Quaternion.Euler(0, 0, 270);
+            }
+            else if (animator.GetCurrentAnimatorStateInfo(0).IsName("back_walking") || animator.GetCurrentAnimatorStateInfo(0).IsName("back_standing"))
+            {
+                obj.transform.rotation = Quaternion.Euler(0, 0, 90);
+            }
+            else if (animator.GetCurrentAnimatorStateInfo(0).IsName("left_walking") || animator.GetCurrentAnimatorStateInfo(0).IsName("left_standing"))
+            {
+                obj.transform.rotation = Quaternion.Euler(0, 0, 180);
+            }
+            
         }
     }
 }
